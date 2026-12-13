@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,36 +15,38 @@
       color: white;
       font-family: Arial, sans-serif;
     }
-    main { max-width: 440px; margin: 35px auto; }
-    h1 { font-size: 34px; margin-bottom: 8px; }
-    .sub { color: #a9bac5; margin-bottom: 30px; }
+    main { max-width: 440px; margin: 25px auto; }
+    h1 { font-size: 34px; margin-bottom: 5px; }
+    .sub, .small { color: #a9bac5; }
     .panel {
       background: #1b2b38;
       border: 1px solid #344957;
       border-radius: 18px;
       padding: 20px;
-      margin-bottom: 18px;
+      margin: 18px 0;
     }
     .prayer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 13px 0;
+      padding: 15px 0;
       border-bottom: 1px solid #344957;
     }
     .prayer:last-child { border: 0; }
+    .time { color: #e2c98e; font-size: 22px; }
     input { accent-color: #c8ad70; transform: scale(1.3); }
     button {
       background: #c8ad70;
       color: #101c27;
       border: 0;
       border-radius: 12px;
-      padding: 14px;
+      padding: 15px;
       width: 100%;
       font-size: 16px;
       font-weight: bold;
     }
-    .small { color: #a9bac5; font-size: 13px; line-height: 1.5; }
+    .small { font-size: 13px; line-height: 1.5; }
+    #status { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -52,12 +55,26 @@
   <p class="sub">Your prayers. Your home. Connected.</p>
 
   <section class="panel">
+    <h3>Today's prayer times</h3>
+    <p class="small" id="date">Loading date...</p>
+
+    <div class="prayer">Dhuhr <strong class="time" id="dhuhr">--:--</strong></div>
+    <div class="prayer">Asr <strong class="time" id="asr">--:--</strong></div>
+    <div class="prayer">Maghrib <strong class="time" id="maghrib">--:--</strong></div>
+    <div class="prayer">Isha <strong class="time" id="isha">--:--</strong></div>
+
+    <p class="small">Times are Jamiyat Begins times. Fajr is disabled.</p>
+    <button onclick="loadTimes()">Refresh prayer times</button>
+    <p id="status" class="small">Connecting to SalahCast cloud service...</p>
+  </section>
+
+  <section class="panel">
     <h3>Prayer settings</h3>
     <div class="prayer">Dhuhr <input type="checkbox" checked></div>
     <div class="prayer">Asr <input type="checkbox" checked></div>
     <div class="prayer">Maghrib <input type="checkbox" checked></div>
     <div class="prayer">Isha <input type="checkbox" checked></div>
-    <div class="prayer">Fajr <input type="checkbox"></div>
+    <div class="prayer">Fajr <input type="checkbox" disabled></div>
   </section>
 
   <section class="panel">
@@ -65,13 +82,48 @@
     <p>Custom Adhan: Azaan.mp3</p>
     <p>Volume: 4/10</p>
     <p>Echo group: Everywhere</p>
-    <p class="small">Cloud and Alexa connection: setup pending.</p>
+    <p class="small">Alexa connection: Not connected yet.</p>
   </section>
-
-  <button onclick="alert('SalahCast settings saved on this device.')">
-    Save settings
-  </button>
-  <p class="small">SalahCast preview. Automatic prayer times and Alexa playback are not connected yet.</p>
 </main>
+
+<script>
+const WORKER =
+  "https://salahcast-prayer-service.areebasif39.workers.dev/";
+
+async function loadTimes() {
+  const status = document.getElementById("status");
+  status.textContent = "Loading prayer times...";
+
+  try {
+    const response = await fetch(WORKER);
+    if (!response.ok) throw new Error("Cloud service error");
+
+    const data = await response.json();
+
+    if (data.status !== "success") {
+      throw new Error(data.message || "Prayer times unavailable");
+    }
+
+    document.getElementById("dhuhr").textContent =
+      data.prayers.Dhuhr;
+    document.getElementById("asr").textContent =
+      data.prayers.Asr;
+    document.getElementById("maghrib").textContent =
+      data.prayers.Maghrib;
+    document.getElementById("isha").textContent =
+      data.prayers.Isha;
+
+    document.getElementById("date").textContent =
+      "Date: " + data.date + " · Jamiyat Begins";
+
+    status.textContent = "Prayer times updated successfully.";
+  } catch (error) {
+    status.textContent =
+      "Could not load prayer times: " + error.message;
+  }
+}
+
+loadTimes();
+</script>
 </body>
 </html>
