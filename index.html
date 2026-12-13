@@ -39,11 +39,12 @@ button{background:#c8ad70;color:#101c27;border:0;border-radius:12px;padding:15px
 
 <section class="panel">
 <h3>Prayer settings</h3>
-<div class="prayer">Dhuhr <span>Enabled</span></div>
-<div class="prayer">Asr <span>Enabled</span></div>
-<div class="prayer">Maghrib <span>Enabled</span></div>
-<div class="prayer">Isha <span>Enabled</span></div>
-<div class="prayer">Fajr <span>Disabled</span></div>
+<div class="prayer">Dhuhr <input type="checkbox" id="dhuhrToggle" checked></div>
+<div class="prayer">Asr <input type="checkbox" id="asrToggle" checked></div>
+<div class="prayer">Maghrib <input type="checkbox" id="maghribToggle" checked></div>
+<div class="prayer">Isha <input type="checkbox" id="ishaToggle" checked></div>
+<div class="prayer">Fajr <input type="checkbox" disabled></div>
+<p class="small" id="settingsStatus">Your prayer preferences are ready.</p>
 </section>
 
 <section class="panel">
@@ -78,6 +79,22 @@ status.textContent="Could not load prayer times: "+error.message;
 }
 }
 loadTimes();
+
+const prayerSwitches = ["dhuhrToggle", "asrToggle", "maghribToggle", "ishaToggle"];
+
+prayerSwitches.forEach(function(id) {
+  const toggle = document.getElementById(id);
+
+  const saved = localStorage.getItem(id);
+  if (saved !== null) {
+    toggle.checked = saved === "true";
+  }
+
+  toggle.addEventListener("change", function() {
+    localStorage.setItem(id, toggle.checked);
+  });
+});
+
 </script>
 </body>
 </html>
