@@ -2,127 +2,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c27">
-  <title>SalahCast</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px;
-      background: #101c27;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    main { max-width: 440px; margin: 25px auto; }
-    h1 { font-size: 34px; margin-bottom: 5px; }
-    .sub, .small { color: #a9bac5; }
-    .panel {
-      background: #1b2b38;
-      border: 1px solid #344957;
-      border-radius: 18px;
-      padding: 20px;
-      margin: 18px 0;
-    }
-    .prayer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 15px 0;
-      border-bottom: 1px solid #344957;
-    }
-    .prayer:last-child { border: 0; }
-    .time { color: #e2c98e; font-size: 22px; }
-    input { accent-color: #c8ad70; transform: scale(1.3); }
-    button {
-      background: #c8ad70;
-      color: #101c27;
-      border: 0;
-      border-radius: 12px;
-      padding: 15px;
-      width: 100%;
-      font-size: 16px;
-      font-weight: bold;
-    }
-    .small { font-size: 13px; line-height: 1.5; }
-    #status { margin-top: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c27">
+<title>SalahCast</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#101c27;color:white;font-family:Arial,sans-serif}
+main{max-width:440px;margin:25px auto}
+h1{font-size:34px;margin-bottom:5px}
+.sub,.small{color:#a9bac5}
+.panel{background:#1b2b38;border:1px solid #344957;border-radius:18px;padding:20px;margin:18px 0}
+.prayer{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #344957}
+.prayer:last-child{border:0}
+.time{color:#e2c98e;font-size:22px}
+button{background:#c8ad70;color:#101c27;border:0;border-radius:12px;padding:15px;width:100%;font-size:16px;font-weight:bold}
+.small{font-size:13px;line-height:1.5}
+</style>
 </head>
 <body>
 <main>
-  <h1>☾ SalahCast</h1>
-  <p class="sub">Your prayers. Your home. Connected.</p>
+<h1>☾ SalahCast</h1>
+<p class="sub">Your prayers. Your home. Connected.</p>
 
-  <section class="panel">
-    <h3>Today's prayer times</h3>
-    <p class="small" id="date">Loading date...</p>
+<section class="panel">
+<h3>Today's prayer times</h3>
+<p class="small" id="date">Loading date...</p>
+<div class="prayer">Dhuhr <strong class="time" id="dhuhr">--:--</strong></div>
+<div class="prayer">Asr <strong class="time" id="asr">--:--</strong></div>
+<div class="prayer">Maghrib <strong class="time" id="maghrib">--:--</strong></div>
+<div class="prayer">Isha <strong class="time" id="isha">--:--</strong></div>
+<p class="small">Jamiyat Begins times. Fajr disabled.</p>
+<button onclick="loadTimes()">Refresh prayer times</button>
+<p id="status" class="small">Connecting...</p>
+</section>
 
-    <div class="prayer">Dhuhr <strong class="time" id="dhuhr">--:--</strong></div>
-    <div class="prayer">Asr <strong class="time" id="asr">--:--</strong></div>
-    <div class="prayer">Maghrib <strong class="time" id="maghrib">--:--</strong></div>
-    <div class="prayer">Isha <strong class="time" id="isha">--:--</strong></div>
+<section class="panel">
+<h3>Prayer settings</h3>
+<div class="prayer">Dhuhr <span>Enabled</span></div>
+<div class="prayer">Asr <span>Enabled</span></div>
+<div class="prayer">Maghrib <span>Enabled</span></div>
+<div class="prayer">Isha <span>Enabled</span></div>
+<div class="prayer">Fajr <span>Disabled</span></div>
+</section>
 
-    <p class="small">Times are Jamiyat Begins times. Fajr is disabled.</p>
-    <button onclick="loadTimes()">Refresh prayer times</button>
-    <p id="status" class="small">Connecting to SalahCast cloud service...</p>
-  </section>
-
-  <section class="panel">
-    <h3>Prayer settings</h3>
-    <div class="prayer">Dhuhr <input type="checkbox" checked></div>
-    <div class="prayer">Asr <input type="checkbox" checked></div>
-    <div class="prayer">Maghrib <input type="checkbox" checked></div>
-    <div class="prayer">Isha <input type="checkbox" checked></div>
-    <div class="prayer">Fajr <input type="checkbox" disabled></div>
-  </section>
-
-  <section class="panel">
-    <h3>Audio settings</h3>
-    <p>Custom Adhan: Azaan.mp3</p>
-    <p>Volume: 4/10</p>
-    <p>Echo group: Everywhere</p>
-    <p class="small">Alexa connection: Not connected yet.</p>
-  </section>
+<section class="panel">
+<h3>Audio settings</h3>
+<p>Custom Adhan: Azaan.mp3</p>
+<p>Volume: 4/10</p>
+<p>Echo group: Everywhere</p>
+<p class="small">Cloud and Alexa connection: Setup pending.</p>
+</section>
 </main>
 
 <script>
-const WORKER =
-  "https://salahcast-prayer-service.areebasif39.workers.dev/";
+const WORKER="https://salahcast-prayer-service.areebasif39.workers.dev/";
 
-async function loadTimes() {
-  const status = document.getElementById("status");
-  status.textContent = "Loading prayer times...";
+async function loadTimes(){
+const status=document.getElementById("status");
+status.textContent="Loading prayer times...";
+try{
+const response=await fetch(WORKER);
+if(!response.ok)throw new Error("Cloud service error");
+const data=await response.json();
+if(data.status!=="success")throw new Error(data.message||"Prayer times unavailable");
 
-  try {
-    const response = await fetch(WORKER);
-    if (!response.ok) throw new Error("Cloud service error");
-
-    const data = await response.json();
-
-    if (data.status !== "success") {
-      throw new Error(data.message || "Prayer times unavailable");
-    }
-
-    document.getElementById("dhuhr").textContent =
-      data.prayers.Dhuhr;
-    document.getElementById("asr").textContent =
-      data.prayers.Asr;
-    document.getElementById("maghrib").textContent =
-      data.prayers.Maghrib;
-    document.getElementById("isha").textContent =
-      data.prayers.Isha;
-
-    document.getElementById("date").textContent =
-      "Date: " + data.date + " · Jamiyat Begins";
-
-    status.textContent = "Prayer times updated successfully.";
-  } catch (error) {
-    status.textContent =
-      "Could not load prayer times: " + error.message;
-  }
+document.getElementById("dhuhr").textContent=data.prayers.Dhuhr;
+document.getElementById("asr").textContent=data.prayers.Asr;
+document.getElementById("maghrib").textContent=data.prayers.Maghrib;
+document.getElementById("isha").textContent=data.prayers.Isha;
+document.getElementById("date").textContent="Date: "+data.date+" · Jamiyat Begins";
+status.textContent="Prayer times updated successfully.";
+}catch(error){
+status.textContent="Could not load prayer times: "+error.message;
 }
-
+}
 loadTimes();
 </script>
 </body>
